@@ -182,7 +182,7 @@
                                    placeholder="Scan Barcode or Enter Item Code" 
                                    id="itemCodeInput"
                                    autocomplete="off"
-                                   autofocus>
+                                   >
                         </div>
                         <small class="text-muted">Press Enter or use barcode scanner</small>
                     </div>
