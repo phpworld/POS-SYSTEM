@@ -761,7 +761,6 @@ footer {
     background: #555;
 }
 
-
 /* Responsive Width Utility */
 @media (min-width: 768px) {
     .w-md-auto {

@@ -1,29 +1,37 @@
 <!-- Header -->
-<header class="bg-white shadow-sm py-3 sticky-top">
-    <div class="container-fluid">
-        <div class="row align-items-center">
-            <div class="col-md-3">
-                <div class="logo-container d-flex align-items-center">
-                    @if(isset($settings) && $settings && $settings->store_logo)
-                        <img src="{{ asset('storage/' . $settings->store_logo) }}" alt="{{ $settings->store_name }}" style="height: 40px; object-fit: contain;">
-                    @else
-                        <h4 class="mb-0 fw-bold">{{ isset($settings) && $settings ? $settings->store_name : 'Grostore' }} Admin</h4>
-                    @endif
-                </div>
+<header class="bg-white shadow-sm py-2 py-md-3 sticky-top">
+    <div class="container-fluid px-3">
+        <div class="d-flex align-items-center justify-content-between">
+            <!-- Logo Section -->
+            <div class="logo-container d-flex align-items-center flex-shrink-0">
+                @if(isset($settings) && $settings && $settings->store_logo)
+                    <img src="{{ asset('storage/' . $settings->store_logo) }}" alt="{{ $settings->store_name }}" 
+                        class="d-none d-md-block" style="height: 40px; object-fit: contain;">
+                    <img src="{{ asset('storage/' . $settings->store_logo) }}" alt="{{ $settings->store_name }}" 
+                        class="d-block d-md-none" style="height: 32px; object-fit: contain;">
+                @else
+                    <h4 class="mb-0 fw-bold d-none d-md-block">{{ isset($settings) && $settings ? $settings->store_name : 'Grostore' }} Admin</h4>
+                    <h5 class="mb-0 fw-bold d-block d-md-none">{{ isset($settings) && $settings ? $settings->store_name : 'Grostore' }}</h5>
+                @endif
             </div>
-            <div class="col-md-6">
-                <h5 class="mb-0 text-center">{{ $pageTitle ?? 'Dashboard' }}</h5>
+
+            <!-- Page Title - Hidden on Mobile -->
+            <div class="flex-grow-1 text-center d-none d-md-block">
+                <h5 class="mb-0 text-muted">{{ $pageTitle ?? 'Dashboard' }}</h5>
             </div>
-            <div class="col-md-3 text-end">
-                <button class="btn btn-link text-dark me-2" id="sidebarToggle">
+
+            <!-- Actions Section -->
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <!-- Sidebar Toggle -->
+                <button class="btn btn-link text-dark p-2" id="sidebarToggle" title="Menu">
                     <i class="bi bi-grid-3x3-gap fs-5"></i>
                 </button>
-                <div class="dropdown d-inline">
-                    <button class="btn p-0 border-0 user-avatar-btn" type="button" data-bs-toggle="dropdown">
-                        <div class="user-avatar">
-                            <img src="https://ui-avatars.com/api/?name={{ urlencode(auth()->user()->name) }}&background=28a745&color=fff&size=128"
-                                alt="User" class="rounded-circle">
-                        </div>
+
+                <!-- User Dropdown -->
+                <div class="dropdown">
+                    <button class="btn p-0 border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <img src="https://ui-avatars.com/api/?name={{ urlencode(auth()->user()->name) }}&background=28a745&color=fff&size=128"
+                            alt="User" class="rounded-circle" style="width: 38px; height: 38px;">
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                         <li class="px-3 py-2 border-bottom">

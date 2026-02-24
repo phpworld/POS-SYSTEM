@@ -175,10 +175,16 @@
                     <div class="mb-3">
                         <div class="input-group">
                             <span class="input-group-text bg-white">
-                                <i class="bi bi-search"></i>
+                                <i class="bi bi-upc-scan"></i>
                             </span>
-                            <input type="text" class="form-control" placeholder="Add by Item Code" id="itemCodeInput">
+                            <input type="text" 
+                                   class="form-control" 
+                                   placeholder="Scan Barcode or Enter Item Code" 
+                                   id="itemCodeInput"
+                                   autocomplete="off"
+                                   autofocus>
                         </div>
+                        <small class="text-muted">Press Enter or use barcode scanner</small>
                     </div>
 
                     <div class="d-flex gap-2 mb-3">
@@ -253,6 +259,10 @@
             freeMode: true,
         });
 
+        // Cart management
+        let cart = [];
+        const products = @json($products);
+
         // Category Filtering
         document.querySelectorAll('.category-card').forEach(card => {
             card.addEventListener('click', function() {
@@ -307,16 +317,31 @@
             filterProducts(categoryId);
         });
 
-        // Item Code Search
-        document.getElementById('itemCodeInput').addEventListener('keypress', function(e) {
+        // Item Code Search (Barcode Scanner Support)
+        const itemCodeInput = document.getElementById('itemCodeInput');
+        
+        itemCodeInput.addEventListener('keypress', function(e) {
             if (e.key === 'Enter') {
-                const itemCode = this.value.trim().toUpperCase();
+                e.preventDefault();
+                const itemCode = this.value.trim();
                 if (!itemCode) return;
 
-                // Search in products by item_code
-                let foundProduct = products.find(p => p.item_code && p.item_code.toUpperCase() === itemCode);
+                console.log('Searching for item code:', itemCode);
+                console.log('Total products available:', products.length);
+                
+                // Show searching feedback
+                this.classList.add('border-primary');
+                
+                // Search in products by item_code (case-insensitive)
+                let foundProduct = products.find(p => {
+                    if (!p.item_code) return false;
+                    const match = p.item_code.toUpperCase() === itemCode.toUpperCase();
+                    if (match) console.log('Found product:', p.name, 'with code:', p.item_code);
+                    return match;
+                });
                 
                 if (foundProduct) {
+                    console.log('Product found:', foundProduct);
                     // Check if it has variations
                     if (foundProduct.variations && foundProduct.variations.length > 0) {
                         showVariationSelector(foundProduct);
@@ -324,19 +349,25 @@
                         addToCart(foundProduct, null);
                     }
                     this.value = '';
+                    this.classList.remove('border-primary');
                     return;
                 }
 
                 // Search in product variations by SKU
+                console.log('Product not found by item_code, searching variations...');
                 let foundVariation = null;
                 let parentProduct = null;
                 
                 for (let product of products) {
                     if (product.variations && product.variations.length > 0) {
-                        const variation = product.variations.find(v => v.sku && v.sku.toUpperCase() === itemCode);
+                        const variation = product.variations.find(v => {
+                            if (!v.sku) return false;
+                            return v.sku.toUpperCase() === itemCode.toUpperCase();
+                        });
                         if (variation) {
                             foundVariation = variation;
                             parentProduct = product;
+                            console.log('Found variation:', variation.name, 'in product:', product.name);
                             break;
                         }
                     }
@@ -349,16 +380,26 @@
                         addToCart(parentProduct, foundVariation);
                     }
                     this.value = '';
+                    this.classList.remove('border-primary');
                 } else {
-                    Swal.fire('Not Found', 'Product with this code not found', 'warning');
+                    console.log('Not found. Searched code:', itemCode);
+                    console.log('Available item codes:', products.filter(p => p.item_code).map(p => p.item_code).join(', '));
+                    Swal.fire({
+                        title: 'Not Found',
+                        text: `Product with code "${itemCode}" not found`,
+                        icon: 'warning',
+                        timer: 2000
+                    });
                     this.value = '';
+                    this.classList.remove('border-primary');
                 }
             }
         });
-
-        // Cart management
-        let cart = [];
-        const products = @json($products);
+        
+        // Keep focus on barcode input for continuous scanning
+        itemCodeInput.addEventListener('blur', function() {
+            setTimeout(() => this.focus(), 100);
+        });
 
         // Add product to cart
         document.querySelectorAll('.product-card').forEach(card => {
